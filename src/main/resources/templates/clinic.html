@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tire Clinic')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Tire Clinic</h1>
+            <p class="page-subtitle">Repairs and servicing for motorists' damaged tires.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn-custom btn-custom-light" th:if="${user.role == 'Admin'}"
+                    data-bs-toggle="modal" data-bs-target="#serviceModal">
+                <i class="bi bi-wrench-adjustable"></i> Add Service
+            </button>
+            <button class="btn-custom btn-custom-primary" data-bs-toggle="modal" data-bs-target="#jobModal">
+                <i class="bi bi-plus-lg"></i> New Job
+            </button>
+        </div>
+    </div>
+
+    <div class="alert-custom alert-custom-success" th:if="${success}">
+        <i class="bi bi-check-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${success}"></div>
+    </div>
+    <div class="alert-custom alert-custom-danger" th:if="${error}">
+        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${error}"></div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-header"><span class="stat-label">Pending jobs</span></div>
+                <div class="stat-value" th:text="${summary.pending}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-header"><span class="stat-label">Jobs done this month</span></div>
+                <div class="stat-value" th:text="${summary.done_month}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-header"><span class="stat-label">Clinic income this month (UGX)</span></div>
+                <div class="stat-value"
+                     th:text="${#numbers.formatDecimal(summary.income_month, 1, 'COMMA', 0, 'POINT')}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card-custom">
+        <div class="table-header-control">
+            <div class="table-search-box">
+                <i class="bi bi-search table-search-icon"></i>
+                <input type="text" id="job-search" class="table-search-input"
+                       placeholder="Search by customer, service or notes...">
+            </div>
+            <select id="status-filter" class="form-select-custom form-control-custom-sm" style="max-width: 190px;">
+                <option value="">All jobs</option>
+                <option value="Pending">Pending</option>
+                <option value="Done">Done</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-custom" id="job-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Service</th>
+                    <th>Price (UGX)</th>
+                    <th>Status</th>
+                    <th>Recorded by</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(jobs)}">
+                    <td colspan="8" class="text-center text-muted-green">No clinic jobs yet.</td>
+                </tr>
+                <tr th:each="j : ${jobs}" th:data-status="${j.status}">
+                    <td class="table-order-id" th:text="${j.job_id}">1</td>
+                    <td th:text="${j.job_time}">Date</td>
+                    <td class="table-user-name" th:text="${j.customer}">Customer</td>
+                    <td>
+                        <div th:text="${j.service}">Service</div>
+                        <div class="table-user-sub" th:if="${j.notes != null}" th:text="${j.notes}">Notes</div>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(j.price, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td>
+                        <span th:class="${j.status == 'Done'} ? 'badge-table success' : 'badge-table pending'"
+                              th:text="${j.status}">Pending</span>
+                    </td>
+                    <td th:text="${j.served_by}">Staff</td>
+                    <td class="text-end">
+                        <form class="d-inline" method="post" th:if="${j.status == 'Pending'}"
+                              th:action="@{/clinic/{id}/done(id=${j.job_id})}"
+                              data-confirm="Mark this job as done?">
+                            <button type="submit" class="table-btn-action" title="Mark as done">
+                                <i class="bi bi-check2-circle"></i>
+                            </button>
+                        </form>
+                        <form class="d-inline" method="post"
+                              th:if="${j.status == 'Pending' and user.role == 'Admin'}"
+                              th:action="@{/clinic/{id}/delete(id=${j.job_id})}"
+                              data-confirm="Delete this pending job?">
+                            <button type="submit" class="table-btn-action delete" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- New job modal -->
+<div class="modal fade" id="jobModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="/clinic/add" id="job-form">
+            <div class="modal-header">
+                <h5 class="modal-title">New Clinic Job</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label-custom">Customer</label>
+                    <select name="customerId" class="form-select-custom">
+                        <option value="">Walk-in motorist (not registered)</option>
+                        <option th:each="c : ${customers}" th:value="${c.customer_id}"
+                                th:text="${c.name + ' (' + c.customer_type + ')'}">Customer</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Service</label>
+                    <select name="serviceId" class="form-select-custom" required>
+                        <option th:each="s : ${services}" th:value="${s.service_id}"
+                                th:data-price="${s.standard_price}"
+                                th:text="${s.name + ' - UGX ' + #numbers.formatDecimal(s.standard_price, 1, 'COMMA', 0, 'POINT')}">
+                            Service</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Price for this job (UGX)</label>
+                    <input type="number" name="price" class="form-control-custom" min="1" step="any" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Notes (optional: vehicle, plate number, which tire)</label>
+                    <input type="text" name="notes" class="form-control-custom" maxlength="255">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save Job</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add service modal (Admin only) -->
+<div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true" th:if="${user.role == 'Admin'}">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="/clinic/services/add">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Service</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label-custom">Service name</label>
+                    <input type="text" name="name" class="form-control-custom" maxlength="100" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Standard price (UGX)</label>
+                    <input type="number" name="standardPrice" class="form-control-custom" min="1" step="any" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save Service</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="/js/clinic.js"></script>
+</body>
+</html>

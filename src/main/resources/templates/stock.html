@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stock Imports')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Stock Imports</h1>
+            <p class="page-subtitle">Every imported batch of tires and spare parts, with cost and resale price.</p>
+        </div>
+        <button class="btn-custom btn-custom-primary" data-bs-toggle="modal" data-bs-target="#stockModal">
+            <i class="bi bi-plus-lg"></i> Record Import
+        </button>
+    </div>
+
+    <div class="alert-custom alert-custom-success" th:if="${success}">
+        <i class="bi bi-check-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${success}"></div>
+    </div>
+    <div class="alert-custom alert-custom-danger" th:if="${error}">
+        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${error}"></div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-header"><span class="stat-label">Units in stock</span></div>
+                <div class="stat-value"
+                     th:text="${#numbers.formatDecimal(summary.units, 1, 'COMMA', 0, 'POINT')}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-header"><span class="stat-label">Stock value at cost (UGX)</span></div>
+                <div class="stat-value"
+                     th:text="${#numbers.formatDecimal(summary.cost_value, 1, 'COMMA', 0, 'POINT')}">0</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-stat">
+                <div class="card-header"><span class="stat-label">Stock value at resale (UGX)</span></div>
+                <div class="stat-value"
+                     th:text="${#numbers.formatDecimal(summary.resale_value, 1, 'COMMA', 0, 'POINT')}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card-custom">
+        <div class="table-header-control">
+            <div class="table-search-box">
+                <i class="bi bi-search table-search-icon"></i>
+                <input type="text" id="stock-search" class="table-search-input"
+                       placeholder="Search by product or supplier...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-custom" id="stock-table">
+                <thead>
+                <tr>
+                    <th>Imported</th>
+                    <th>Product</th>
+                    <th>Supplier</th>
+                    <th>Left / Total</th>
+                    <th>Unit cost</th>
+                    <th>Resale price</th>
+                    <th>Profit / unit</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(batches)}">
+                    <td colspan="9" class="text-center text-muted-green">No imports recorded yet.</td>
+                </tr>
+                <tr th:each="b : ${batches}">
+                    <td th:text="${b.imported}">Date</td>
+                    <td>
+                        <div class="table-user-name" th:text="${b.product}">Product</div>
+                        <div class="table-user-sub" th:text="${b.category + ' | ' + b.item_condition}">Category</div>
+                    </td>
+                    <td>
+                        <div th:text="${b.supplier}">Supplier</div>
+                        <div class="table-user-sub" th:text="${b.country}">Country</div>
+                    </td>
+                    <td th:text="${b.quantity_remaining + ' / ' + b.quantity}">0 / 0</td>
+                    <td th:text="${#numbers.formatDecimal(b.unit_cost, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td th:text="${#numbers.formatDecimal(b.resale_price, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td class="text-success fw-bold"
+                        th:text="${#numbers.formatDecimal(b.margin, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td>
+                        <span th:if="${b.quantity_remaining == 0}" class="badge-table failed">Sold out</span>
+                        <span th:if="${b.quantity_remaining > 0 and b.quantity_remaining <= 5}" class="badge-table pending">Low</span>
+                        <span th:if="${b.quantity_remaining > 5}" class="badge-table success">In stock</span>
+                    </td>
+                    <td class="text-end">
+                        <button type="button" class="table-btn-action" title="Change resale price"
+                                data-bs-toggle="modal" data-bs-target="#priceModal"
+                                th:data-id="${b.batch_id}" th:data-product="${b.product}"
+                                th:data-price="${b.resale_price}">
+                            <i class="bi bi-tag"></i>
+                        </button>
+
+                        <form class="d-inline" method="post"
+                              th:if="${b.quantity_remaining == b.quantity}"
+                              th:action="@{/stock/{id}/delete(id=${b.batch_id})}"
+                              data-confirm="Delete this batch?">
+                            <button type="submit" class="table-btn-action delete" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Record import modal -->
+<div class="modal fade" id="stockModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="/stock/add" id="stock-form">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Import</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label-custom">Product</label>
+                    <select name="productId" class="form-select-custom" required>
+                        <option th:each="p : ${products}" th:value="${p.product_id}"
+                                th:text="${p.name + (p.brand != null ? ' - ' + p.brand : '') + ' (' + p.item_condition + ')'}">
+                            Product</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Supplier</label>
+                    <select name="supplierId" class="form-select-custom" required>
+                        <option th:each="s : ${suppliers}" th:value="${s.supplier_id}"
+                                th:text="${s.name + ' (' + s.country + ')'}">Supplier</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label-custom">Quantity</label>
+                        <input type="number" name="quantity" class="form-control-custom" min="1" required>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label-custom">Date imported</label>
+                        <input type="date" name="dateImported" class="form-control-custom" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label-custom">Unit cost (UGX)</label>
+                        <input type="number" name="unitCost" class="form-control-custom" min="1" step="any" required>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label-custom">Resale price (UGX)</label>
+                        <input type="number" name="resalePrice" class="form-control-custom" min="1" step="any" required>
+                    </div>
+                </div>
+                <div class="text-muted-green">Profit per unit: <span id="margin-preview">-</span></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save Batch</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Change resale price modal -->
+<div class="modal fade" id="priceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" id="price-form">
+            <div class="modal-header">
+                <h5 class="modal-title">New resale price: <span id="price-product"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label-custom">Resale price (UGX)</label>
+                <input type="number" name="resalePrice" class="form-control-custom" min="1" step="any" required>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save Price</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="/js/stock.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Sales</h1>
+            <p class="page-subtitle">Cash and deferred sales to individuals and organizations.</p>
+        </div>
+        <a href="/sales/new" class="btn-custom btn-custom-primary">
+            <i class="bi bi-cart-plus"></i> New Sale
+        </a>
+    </div>
+
+    <div class="alert-custom alert-custom-success" th:if="${success}">
+        <i class="bi bi-check-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${success}"></div>
+    </div>
+    <div class="alert-custom alert-custom-danger" th:if="${error}">
+        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${error}"></div>
+    </div>
+
+    <div class="table-card-custom">
+        <div class="table-header-control">
+            <div class="table-search-box">
+                <i class="bi bi-search table-search-icon"></i>
+                <input type="text" id="sale-search" class="table-search-input"
+                       placeholder="Search by customer, date or sale number...">
+            </div>
+            <select id="sale-filter" class="form-select-custom form-control-custom-sm" style="max-width: 210px;">
+                <option value="">All sales</option>
+                <option value="Cash">Cash only</option>
+                <option value="Deferred">Deferred only</option>
+                <option value="Owing">Still owing money</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-custom" id="sale-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Total (UGX)</th>
+                    <th>Paid (UGX)</th>
+                    <th>Balance (UGX)</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th>Served by</th>
+                     <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(sales)}">
+                    <td colspan="11" class="text-center text-muted-green">No sales recorded yet.</td>
+                </tr>
+                <tr th:each="s : ${sales}"
+                    th:data-type="${s.payment_type}" th:data-owing="${s.balance > 0}">
+                    <td class="table-order-id" th:text="${s.sale_id}">1</td>
+                    <td th:text="${s.sold_at}">Date</td>
+                    <td class="table-user-name" th:text="${s.customer}">Customer</td>
+                    <td th:text="${s.payment_type}">Cash</td>
+                    <td th:text="${#numbers.formatDecimal(s.total_amount, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td th:text="${#numbers.formatDecimal(s.paid, 1, 'COMMA', 0, 'POINT')}">0</td>
+                    <td th:text="${#numbers.formatDecimal(s.balance, 1, 'COMMA', 0, 'POINT')}"
+                        th:classappend="${s.balance > 0} ? 'text-danger fw-bold'">0</td>
+                    <td th:text="${s.due ?: '-'}">-</td>
+                    <td>
+                        <span th:class="${s.status == 'Paid'} ? 'badge-table success' :
+                                        (${s.status == 'Partial'} ? 'badge-table pending' : 'badge-table failed')"
+                              th:text="${s.status}">Paid</span>
+                    </td>
+                    <td th:text="${s.served_by}">Staff</td>
+                    <td class="text-end">
+                        <button type="button" class="table-btn-action" title="Record payment"
+                                th:if="${s.balance > 0}"
+                                data-bs-toggle="modal" data-bs-target="#paymentModal"
+                                th:data-id="${s.sale_id}" th:data-customer="${s.customer}"
+                                th:data-balance="${s.balance}">
+                            <i class="bi bi-cash-coin"></i>
+                        </button>
+                        <a class="table-btn-action" title="Receipt" target="_blank"
+                           th:href="@{/sales/{id}/receipt(id=${s.sale_id})}">
+                            <i class="bi bi-receipt"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Record payment modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" id="payment-form">
+            <div class="modal-header">
+                <h5 class="modal-title">Record Payment - Sale #<span id="pay-sale"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    Customer: <strong id="pay-customer"></strong><br>
+                    Balance owed: UGX <strong id="pay-balance" class="text-danger"></strong>
+                </p>
+                <label class="form-label-custom">Amount received (UGX)</label>
+                <div class="d-flex gap-2">
+                    <input type="number" name="amount" id="pay-amount" class="form-control-custom"
+                           min="1" step="any" required>
+                    <button type="button" id="pay-full" class="btn-custom btn-custom-light">Full balance</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save Payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="/js/sales.js"></script>
+</body>
+</html>

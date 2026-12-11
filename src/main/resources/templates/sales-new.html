@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('New Sale')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">New Sale</h1>
+            <p class="page-subtitle">Add items to the cart, choose the customer, then save.</p>
+        </div>
+        <a href="/sales" class="btn-custom btn-custom-light"><i class="bi bi-arrow-left"></i> Back to sales</a>
+    </div>
+
+    <div class="alert-custom alert-custom-danger" th:if="${error}">
+        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${error}"></div>
+    </div>
+
+    <!-- The whole page is one form, so the cart rows are submitted with it -->
+    <form id="sale-form" method="post" action="/sales/new">
+        <div class="row g-4">
+
+            <!-- LEFT: items -->
+            <div class="col-xl-8">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Items</h2></div>
+
+                    <div class="row g-2 align-items-end mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label-custom">Item (from stock)</label>
+                            <select id="item-select" class="form-select-custom">
+                                <option value="">Choose an item...</option>
+                                <option th:each="b : ${batches}"
+                                        th:value="${b.batch_id}"
+                                        th:data-name="${b.product + ' (' + b.item_condition + ')'}"
+                                        th:data-price="${b.resale_price}"
+                                        th:data-remaining="${b.quantity_remaining}"
+                                        th:text="${b.product + ' (' + b.item_condition + ') - ' + b.country + ' | ' + b.quantity_remaining + ' left | UGX ' + #numbers.formatDecimal(b.resale_price, 1, 'COMMA', 0, 'POINT')}">
+                                    Item</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom">Quantity</label>
+                            <input type="number" id="item-qty" class="form-control-custom" min="1" value="1">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" id="add-item" class="btn-custom btn-custom-primary w-100">Add</button>
+                        </div>
+                    </div>
+                    <div id="item-msg" class="text-danger mb-2"></div>
+
+                    <div class="table-responsive">
+                        <table class="table-custom">
+                            <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Price (UGX)</th>
+                                <th>Quantity</th>
+                                <th>Line total (UGX)</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="cart-body"></tbody>
+                        </table>
+                    </div>
+                    <p id="cart-empty" class="text-muted-green text-center my-3">No items in the cart yet.</p>
+                </div>
+            </div>
+
+            <!-- RIGHT: customer, payment, total -->
+            <div class="col-xl-4">
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">Sale details</h2></div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Customer</label>
+                        <select name="customerId" id="customer-select" class="form-select-custom" required>
+                            <option th:each="c : ${customers}" th:value="${c.customer_id}"
+                                    th:data-name="${c.name}"
+                                    th:text="${c.name + ' (' + c.customer_type + ')'}">Customer</option>
+                        </select>
+                        <a href="/customers" class="small">Customer not listed? Add them first.</a>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label-custom">Payment type</label>
+                        <select name="paymentType" id="payment-type" class="form-select-custom">
+                            <option value="Cash">Cash</option>
+                            <option value="Deferred">Deferred (pay later)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 d-none" id="due-group">
+                        <label class="form-label-custom">Due date</label>
+                        <input type="date" name="dueDate" id="due-date" class="form-control-custom">
+                    </div>
+
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="stat-label">Total (UGX)</span>
+                        <span class="stat-value" id="grand-total">0</span>
+                    </div>
+                    <div id="form-msg" class="text-danger mb-2"></div>
+
+                    <button type="submit" id="save-btn" class="btn-custom btn-custom-primary w-100">
+                        <i class="bi bi-check-lg"></i> Save Sale
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="/js/sales-new.js"></script>
+</body>
+</html>

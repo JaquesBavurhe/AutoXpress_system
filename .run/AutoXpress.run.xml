@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="AutoXpress" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.autoxpress.autoxpress.AutoxpressApplication" />
+    <module name="autoxpress" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div class="login-wrapper">
+    <div class="login-bg-shape login-bg-shape-1"></div>
+    <div class="login-bg-shape login-bg-shape-2"></div>
+
+    <div class="login-card">
+        <a href="/login" class="login-brand">
+            <i class="bi bi-gear-fill"></i><span>AutoXpress</span>
+        </a>
+        <h1 class="login-title">Welcome back</h1>
+        <p class="login-subtitle">Sign in to manage stock, sales and the tire clinic.</p>
+
+        <div class="alert-custom alert-custom-danger" th:if="${error}">
+            <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+            <div class="alert-custom-content" th:text="${error}"></div>
+        </div>
+
+        <form id="login-form" method="post" action="/login">
+            <div class="login-form-group">
+                <label class="login-form-label" for="username">Username</label>
+                <div class="login-input-group">
+                    <input type="text" id="username" name="username" class="login-input"
+                           placeholder="Enter your username" required autofocus>
+                    <i class="bi bi-person input-icon"></i>
+                </div>
+            </div>
+
+            <div class="login-form-group">
+                <label class="login-form-label" for="password">Password</label>
+                <div class="login-input-group">
+                    <input type="password" id="password" name="password"
+                           class="login-input login-input-password"
+                           placeholder="Enter your password" required>
+                    <i class="bi bi-lock input-icon"></i>
+                    <button type="button" class="password-toggle-btn" id="toggle-password"
+                            aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <span>Sign in</span><i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="/js/login.js"></script>
+</body>
+</html>

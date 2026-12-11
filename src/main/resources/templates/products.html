@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Products</h1>
+            <p class="page-subtitle">Tires and spare parts sold by AutoXpress.</p>
+        </div>
+        <button class="btn-custom btn-custom-primary" data-bs-toggle="modal" data-bs-target="#productModal">
+            <i class="bi bi-plus-lg"></i> Add Product
+        </button>
+    </div>
+
+    <div class="alert-custom alert-custom-success" th:if="${success}">
+        <i class="bi bi-check-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${success}"></div>
+    </div>
+    <div class="alert-custom alert-custom-danger" th:if="${error}">
+        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${error}"></div>
+    </div>
+
+    <div class="table-card-custom">
+        <div class="table-header-control">
+            <div class="table-search-box">
+                <i class="bi bi-search table-search-icon"></i>
+                <input type="text" id="product-search" class="table-search-input"
+                       placeholder="Search products...">
+            </div>
+            <select id="category-filter" class="form-select-custom form-control-custom-sm" style="max-width: 180px;">
+                <option value="">All categories</option>
+                <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">Category</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-custom" id="product-table">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Condition</th>
+                    <th>In stock</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(products)}">
+                    <td colspan="6" class="text-center text-muted-green">No products yet.</td>
+                </tr>
+                <tr th:each="p : ${products}" th:data-category="${p.category}">
+                    <td class="table-user-name" th:text="${p.name}">Name</td>
+                    <td th:text="${p.brand ?: '-'}">Brand</td>
+                    <td th:text="${p.category}">Category</td>
+                    <td>
+                        <span th:class="${p.item_condition == 'New'} ? 'badge-table success' : 'badge-table pending'"
+                              th:text="${p.item_condition}">New</span>
+                    </td>
+                    <td th:text="${p.in_stock}"
+                        th:classappend="${p.in_stock <= 5} ? 'text-danger fw-bold'">0</td>
+                    <td class="text-end">
+                        <button type="button" class="table-btn-action" title="Edit"
+                                data-bs-toggle="modal" data-bs-target="#productModal"
+                                th:data-id="${p.product_id}" th:data-name="${p.name}"
+                                th:data-brand="${p.brand}" th:data-category="${p.category}"
+                                th:data-condition="${p.item_condition}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+
+                        <form class="d-inline" method="post"
+                              th:if="${p.batches == 0}"
+                              th:action="@{/products/{id}/delete(id=${p.product_id})}"
+                              data-confirm="Delete this product?">
+                            <button type="submit" class="table-btn-action delete" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- One modal used for both Add and Edit -->
+<div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" id="product-form">
+            <div class="modal-header">
+                <h5 class="modal-title" id="product-modal-title">Add Product</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label-custom">Product name (e.g. 205/55R16 Tire, Brake Pads)</label>
+                    <input type="text" name="name" class="form-control-custom" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Brand (optional)</label>
+                    <input type="text" name="brand" class="form-control-custom">
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label class="form-label-custom">Category</label>
+                        <select name="category" class="form-select-custom" required>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}">Category</option>
+                        </select>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label class="form-label-custom">Condition</label>
+                        <select name="condition" class="form-select-custom" required>
+                            <option th:each="c : ${conditions}" th:value="${c}" th:text="${c}">Condition</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="/js/products.js"></script>
+</body>
+</html>

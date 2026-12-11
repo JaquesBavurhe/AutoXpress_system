@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+
+<div th:replace="~{fragments/layout :: sidebar}"></div>
+
+<div class="main-wrapper">
+    <header th:replace="~{fragments/layout :: topbar}"></header>
+
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Customers</h1>
+            <p class="page-subtitle">Individuals and organizations that buy from AutoXpress.</p>
+        </div>
+        <button class="btn-custom btn-custom-primary" data-bs-toggle="modal" data-bs-target="#customerModal">
+            <i class="bi bi-plus-lg"></i> Add Customer
+        </button>
+    </div>
+
+    <div class="alert-custom alert-custom-success" th:if="${success}">
+        <i class="bi bi-check-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${success}"></div>
+    </div>
+    <div class="alert-custom alert-custom-danger" th:if="${error}">
+        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
+        <div class="alert-custom-content" th:text="${error}"></div>
+    </div>
+
+    <div class="table-card-custom">
+        <div class="table-header-control">
+            <div class="table-search-box">
+                <i class="bi bi-search table-search-icon"></i>
+                <input type="text" id="customer-search" class="table-search-input"
+                       placeholder="Search by name, phone or address...">
+            </div>
+            <select id="type-filter" class="form-select-custom form-control-custom-sm" style="max-width: 190px;">
+                <option value="">All types</option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t}">Type</option>
+            </select>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table-custom" id="customer-table">
+                <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Sales</th>
+                    <th>Balance owed (UGX)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(customers)}">
+                    <td colspan="7" class="text-center text-muted-green">No customers yet.</td>
+                </tr>
+                <tr th:each="c : ${customers}" th:data-type="${c.customer_type}">
+                    <td class="table-user-name" th:text="${c.name}">Name</td>
+                    <td>
+                        <span th:class="${c.customer_type == 'Organization'} ? 'badge-table pending' : 'badge-table success'"
+                              th:text="${c.customer_type}">Individual</span>
+                    </td>
+                    <td th:text="${c.phone ?: '-'}">Phone</td>
+                    <td th:text="${c.address ?: '-'}">Address</td>
+                    <td th:text="${c.sales_count}">0</td>
+                    <td th:text="${#numbers.formatDecimal(c.balance, 1, 'COMMA', 0, 'POINT')}"
+                        th:classappend="${c.balance > 0} ? 'text-danger fw-bold'">0</td>
+                    <td class="text-end">
+                        <button type="button" class="table-btn-action" title="Edit"
+                                data-bs-toggle="modal" data-bs-target="#customerModal"
+                                th:data-id="${c.customer_id}" th:data-name="${c.name}"
+                                th:data-type="${c.customer_type}" th:data-phone="${c.phone}"
+                                th:data-address="${c.address}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+
+                        <form class="d-inline" method="post"
+                              th:if="${user.role == 'Admin' and c.sales_count + c.jobs_count == 0}"
+                              th:action="@{/customers/{id}/delete(id=${c.customer_id})}"
+                              data-confirm="Delete this customer?">
+                            <button type="submit" class="table-btn-action delete" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- One modal used for both Add and Edit -->
+<div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" id="customer-form">
+            <div class="modal-header">
+                <h5 class="modal-title" id="customer-modal-title">Add Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label-custom">Name</label>
+                    <input type="text" name="name" class="form-control-custom" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Customer type</label>
+                    <select name="customerType" class="form-select-custom" required>
+                        <option th:each="t : ${types}" th:value="${t}" th:text="${t}">Type</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Phone (optional)</label>
+                    <input type="text" name="phone" class="form-control-custom">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label-custom">Address (optional)</label>
+                    <input type="text" name="address" class="form-control-custom">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn-custom btn-custom-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="/js/customers.js"></script>
+</body>
+</html>
