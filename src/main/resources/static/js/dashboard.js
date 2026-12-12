@@ -34,7 +34,7 @@ function drawCharts(data) {
             type: "bar", height: 280, toolbar: { show: false },
             fontFamily: "Plus Jakarta Sans, sans-serif"
         },
-        colors: ["#072F1F", "#B4F105"],
+        colors: ["#171A21", "#C31A21"],
         plotOptions: { bar: { columnWidth: "48%", borderRadius: 4 } },
         dataLabels: { enabled: false },
         stroke: { show: true, width: 2, colors: ["transparent"] },
@@ -66,7 +66,7 @@ function drawCharts(data) {
         series: [cash, deferred],
         labels: ["Cash", "Deferred"],
         chart: { type: "donut", height: 250, fontFamily: "Plus Jakarta Sans, sans-serif" },
-        colors: ["#072F1F", "#B4F105"],
+        colors: ["#171A21", "#C31A21"],
         legend: { show: false },
         dataLabels: { enabled: false },
         plotOptions: { pie: { donut: { size: "72%", labels: {

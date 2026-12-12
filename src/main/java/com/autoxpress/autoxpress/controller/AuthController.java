@@ -40,15 +40,6 @@ public class AuthController {
         return "redirect:/dashboard";
     }
 
-//    @GetMapping("/dashboard")
-//    public String dashboard(HttpSession session, Model model) {
-//        User user = (User) session.getAttribute("user");
-//        if (user == null) {
-//            return "redirect:/login";
-//        }
-//        model.addAttribute("user", user);
-//        return "dashboard";
-//    }
 
     @GetMapping("/logout")
     public String logout(HttpSession session) {
