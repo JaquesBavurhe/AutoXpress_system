@@ -1,54 +1,50 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Sign in')}"></head>
-<body>
-<div class="login-wrapper">
-    <div class="login-bg-shape login-bg-shape-1"></div>
-    <div class="login-bg-shape login-bg-shape-2"></div>
+<body class="login-page">
+<main class="login-layout">
+    <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-form-wrap">
+            <a class="login-brand" href="/login" aria-label="AutoXpress sign in">
+                <img th:src="@{/assets/logo/logo-black.png}" src="/assets/logo/logo-black.png" alt="AutoXpress">
+            </a>
+            <h1 class="login-title" id="login-title">Log In</h1>
 
-    <div class="login-card">
-        <a href="/login" class="login-brand">
-            <img src="/assets/logo/logo-white.png" alt="AutoXpress">
-        </a>
-        <h1 class="login-title">Welcome back</h1>
-        <p class="login-subtitle">Sign in to manage stock, sales and the tire clinic.</p>
+            <div class="login-error" th:if="${error}" role="alert" th:text="${error}"></div>
 
-        <div class="alert-custom alert-custom-danger" th:if="${error}">
-            <i class="bi bi-exclamation-circle alert-custom-icon"></i>
-            <div class="alert-custom-content" th:text="${error}"></div>
+            <form id="login-form" method="post" action="/login">
+                <div class="login-form-group">
+                    <label class="visually-hidden" for="username">Username</label>
+                    <div class="login-input-group">
+                        <i class="bi bi-envelope input-icon" aria-hidden="true"></i>
+                        <input type="text" id="username" name="username" class="login-input"
+                               placeholder="Your username" autocomplete="username" required autofocus>
+                    </div>
+                </div>
+                <div class="login-form-group">
+                    <label class="visually-hidden" for="password">Password</label>
+                    <div class="login-input-group">
+                        <i class="bi bi-key input-icon" aria-hidden="true"></i>
+                        <input type="password" id="password" name="password" class="login-input login-input-password"
+                               placeholder="Password" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle-btn" id="toggle-password" aria-label="Show password">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login"><span>Log In</span></button>
+            </form>
         </div>
+    </section>
 
-        <form id="login-form" method="post" action="/login">
-            <div class="login-form-group">
-                <label class="login-form-label" for="username">Username</label>
-                <div class="login-input-group">
-                    <input type="text" id="username" name="username" class="login-input"
-                           placeholder="Enter your username" required autofocus>
-                    <i class="bi bi-person input-icon"></i>
-                </div>
-            </div>
-
-            <div class="login-form-group">
-                <label class="login-form-label" for="password">Password</label>
-                <div class="login-input-group">
-                    <input type="password" id="password" name="password"
-                           class="login-input login-input-password"
-                           placeholder="Enter your password" required>
-                    <i class="bi bi-lock input-icon"></i>
-                    <button type="button" class="password-toggle-btn" id="toggle-password"
-                            aria-label="Show password">
-                        <i class="bi bi-eye"></i>
-                    </button>
-                </div>
-            </div>
-
-            <button type="submit" class="btn-login">
-                <span>Sign in</span><i class="bi bi-arrow-right"></i>
-            </button>
-        </form>
-    </div>
-</div>
-
-<script src="/js/login.js"></script>
+    <aside class="login-visual" aria-label="AutoXpress inspiration">
+        <div class="login-quote">
+            <span class="quote-mark" aria-hidden="true">“</span>
+            <p>The future belongs to those who <strong>believe in the beauty of their dreams.</strong></p>
+            <cite>— Eleanor Roosevelt</cite>
+        </div>
+    </aside>
+</main>
+<script th:src="@{/js/login.js}" src="/js/login.js"></script>
 </body>
 </html>

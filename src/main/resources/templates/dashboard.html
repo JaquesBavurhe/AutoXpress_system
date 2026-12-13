@@ -21,7 +21,7 @@
     <div class="row g-4">
 
         <!-- Today's sales (green banner card) -->
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="card alert-green-card">
                 <div class="position-relative z-index-2">
                     <span class="alert-green-badge">Today</span>
@@ -43,7 +43,7 @@
         </div>
 
         <!-- Pending clinic jobs -->
-        <div class="col-md-4">
+        <div class="col-md-6">
             <div class="card card-stat d-flex flex-column justify-content-between">
                 <div>
                     <div class="card-header"><span class="stat-label">Pending Clinic Jobs</span></div>
@@ -56,7 +56,7 @@
         </div>
 
         <!-- Revenue chart -->
-        <div class="col-xl-8">
+        <div class="col-12">
             <div class="card h-100">
                 <div class="card-header mb-2">
                     <h2 class="card-title">Revenue (last 6 months)</h2>
@@ -77,7 +77,7 @@
 
 
         <!-- Recent sales -->
-        <div class="col-xl-7">
+        <div class="col-xl-6">
             <div class="card h-100">
                 <div class="card-header"><h2 class="card-title">Recent Sales</h2></div>
                 <p class="text-muted-green" th:if="${#lists.isEmpty(recentSales)}">No sales recorded yet.</p>
@@ -97,7 +97,7 @@
         </div>
 
         <!-- Stock overview -->
-        <div class="col-xl-5">
+        <div class="col-xl-6">
             <div class="card h-100">
                 <div class="card-header"><h2 class="card-title">Stock Overview</h2></div>
                 <div class="progress-container">

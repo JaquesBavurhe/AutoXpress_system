@@ -40,11 +40,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
     searchBox.addEventListener("input", applyFilters);
     categoryFilter.addEventListener("change", applyFilters);
-
-    // "Are you sure?" before delete
-    document.querySelectorAll("form[data-confirm]").forEach(function (f) {
-        f.addEventListener("submit", function (e) {
-            if (!confirm(f.dataset.confirm)) e.preventDefault();
-        });
-    });
 });

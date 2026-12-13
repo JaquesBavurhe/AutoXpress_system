@@ -27,11 +27,6 @@ public class CustomerRepository {
                         "FROM customer c ORDER BY c.name");
     }
 
-    public void add(String name, String type, String phone, String address) {
-        jdbc.update("INSERT INTO customer (name, customer_type, phone, address) VALUES (?, ?, ?, ?)",
-                name, type, phone, address);
-    }
-
     public void update(int id, String name, String type, String phone, String address) {
         jdbc.update("UPDATE customer SET name = ?, customer_type = ?, phone = ?, address = ? " +
                         "WHERE customer_id = ?",

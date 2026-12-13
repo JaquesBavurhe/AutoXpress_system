@@ -13,18 +13,6 @@
             <h1 class="page-title">Customers</h1>
             <p class="page-subtitle">Individuals and organizations that buy from AutoXpress.</p>
         </div>
-        <button class="btn-custom btn-custom-primary" data-bs-toggle="modal" data-bs-target="#customerModal">
-            <i class="bi bi-plus-lg"></i> Add Customer
-        </button>
-    </div>
-
-    <div class="alert-custom alert-custom-success" th:if="${success}">
-        <i class="bi bi-check-circle alert-custom-icon"></i>
-        <div class="alert-custom-content" th:text="${success}"></div>
-    </div>
-    <div class="alert-custom alert-custom-danger" th:if="${error}">
-        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
-        <div class="alert-custom-content" th:text="${error}"></div>
     </div>
 
     <div class="table-card-custom">
@@ -93,12 +81,12 @@
     </div>
 </div>
 
-<!-- One modal used for both Add and Edit -->
+<!-- Customer details can be edited; new records are created from sales. -->
 <div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" method="post" id="customer-form">
             <div class="modal-header">
-                <h5 class="modal-title" id="customer-modal-title">Add Customer</h5>
+                <h5 class="modal-title" id="customer-modal-title">Edit Customer</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

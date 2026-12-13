@@ -11,14 +11,9 @@
     <div class="page-header">
         <div>
             <h1 class="page-title">New Sale</h1>
-            <p class="page-subtitle">Add items to the cart, choose the customer, then save.</p>
+            <p class="page-subtitle">Add items and customer details, then save.</p>
         </div>
         <a href="/sales" class="btn-custom btn-custom-light"><i class="bi bi-arrow-left"></i> Back to sales</a>
-    </div>
-
-    <div class="alert-custom alert-custom-danger" th:if="${error}">
-        <i class="bi bi-exclamation-circle alert-custom-icon"></i>
-        <div class="alert-custom-content" th:text="${error}"></div>
     </div>
 
     <!-- The whole page is one form, so the cart rows are submitted with it -->
@@ -78,14 +73,18 @@
                     <div class="card-header"><h2 class="card-title">Sale details</h2></div>
 
                     <div class="mb-3">
-                        <label class="form-label-custom">Customer</label>
-                        <select name="customerId" id="customer-select" class="form-select-custom" required>
-                            <option th:each="c : ${customers}" th:value="${c.customer_id}"
-                                    th:data-name="${c.name}"
-                                    th:text="${c.name + ' (' + c.customer_type + ')'}">Customer</option>
-                        </select>
-                        <a href="/customers" class="small">Customer not listed? Add them first.</a>
+                        <label class="form-label-custom">Customer name</label>
+                        <input name="customerName" id="customer-name" class="form-control-custom" list="customer-list" required>
+                        <datalist id="customer-list">
+                            <option th:each="c : ${customers}" th:value="${c.name}" th:attr="data-phone=${c.phone},data-type=${c.customer_type},data-address=${c.address}"></option>
+                        </datalist>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Customer type</label>
+                        <select name="customerType" id="customer-type" class="form-select-custom"><option>Individual</option><option>Organization</option></select>
+                    </div>
+                    <div class="mb-3"><label class="form-label-custom">Phone (optional)</label><input name="customerPhone" id="customer-phone" class="form-control-custom"></div>
+                    <div class="mb-3"><label class="form-label-custom">Address (optional)</label><input name="customerAddress" id="customer-address" class="form-control-custom"></div>
 
                     <div class="mb-3">
                         <label class="form-label-custom">Payment type</label>

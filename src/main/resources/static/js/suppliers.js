@@ -29,11 +29,4 @@ document.addEventListener("DOMContentLoaded", function () {
             row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
         });
     });
-
-    // "Are you sure?" before delete
-    document.querySelectorAll("form[data-confirm]").forEach(function (f) {
-        f.addEventListener("submit", function (e) {
-            if (!confirm(f.dataset.confirm)) e.preventDefault();
-        });
-    });
 });

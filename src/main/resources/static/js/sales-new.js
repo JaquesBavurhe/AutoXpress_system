@@ -124,14 +124,16 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const customerName = document.getElementById("customer-select").selectedOptions[0].dataset.name;
-        if (paymentType.value === "Deferred" && customerName === "Walk-in Customer") {
-            e.preventDefault();
-            formMsg.textContent = "Deferred sales need a registered customer, not Walk-in.";
-            return;
-        }
-
         saveBtn.disabled = true;                                // stops accidental double-clicks
+    });
+
+    document.getElementById("customer-name").addEventListener("change", function () {
+        const option = Array.from(document.querySelectorAll("#customer-list option"))
+            .find(function (item) { return item.value === this.value; }, this);
+        if (!option) return;
+        document.getElementById("customer-phone").value = option.dataset.phone || "";
+        document.getElementById("customer-type").value = option.dataset.type || "Individual";
+        document.getElementById("customer-address").value = option.dataset.address || "";
     });
 
     recalculate();

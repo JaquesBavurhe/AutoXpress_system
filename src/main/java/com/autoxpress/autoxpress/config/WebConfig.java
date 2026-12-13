@@ -16,6 +16,6 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(sessionAuthInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/", "/login", "/logout", "/error", "/css/**", "/js/**", "/images/**", "/webjars/**");
+                .excludePathPatterns("/", "/login", "/logout", "/error", "/css/**", "/js/**", "/images/**", "/assets/**", "/webjars/**");
     }
 }

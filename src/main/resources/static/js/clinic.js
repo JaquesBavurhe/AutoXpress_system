@@ -36,11 +36,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
     searchBox.addEventListener("input", applyFilters);
     statusFilter.addEventListener("change", applyFilters);
-
-    // ---------- "Are you sure?" before Done / Delete ----------
-    document.querySelectorAll("form[data-confirm]").forEach(function (f) {
-        f.addEventListener("submit", function (e) {
-            if (!confirm(f.dataset.confirm)) e.preventDefault();
-        });
-    });
 });

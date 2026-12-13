@@ -21,7 +21,8 @@ public class SaleService {
 
     // @Transactional: if any line throws, EVERYTHING in this method is rolled back
     @Transactional
-    public int createSale(int customerId, int userId, String paymentType, LocalDate dueDate,
+    public int createSale(String customerName, String customerType, String customerPhone, String customerAddress,
+                          int userId, String paymentType, LocalDate dueDate,
                           List<Integer> batchIds, List<Integer> quantities) {
 
         // ---- 1. Validate the request ----
@@ -34,18 +35,35 @@ public class SaleService {
             throw new IllegalArgumentException("Choose Cash or Deferred.");
         }
 
-        List<String> names = jdbc.queryForList(
-                "SELECT name FROM customer WHERE customer_id = ?", String.class, customerId);
-        if (names.isEmpty()) {
-            throw new IllegalArgumentException("Choose a valid customer.");
+        if (customerName == null || customerName.isBlank()) throw new IllegalArgumentException("Enter the customer name.");
+        customerName = customerName.trim();
+        customerType = customerType == null || customerType.isBlank() ? "Individual" : customerType;
+        customerPhone = customerPhone == null || customerPhone.isBlank() ? null : customerPhone.trim();
+        customerAddress = customerAddress == null || customerAddress.isBlank() ? null : customerAddress.trim();
+        if (deferred && "Walk-in Customer".equalsIgnoreCase(customerName)) {
+            throw new IllegalArgumentException("Deferred sales are only available to a registered customer.");
+        }
+        List<Integer> matches = customerPhone == null ? List.of() : jdbc.queryForList(
+                "SELECT customer_id FROM customer WHERE phone = ? ORDER BY customer_id LIMIT 1", Integer.class, customerPhone);
+        if (matches.isEmpty() && deferred) {
+            matches = jdbc.queryForList(
+                    "SELECT customer_id FROM customer WHERE name = ? ORDER BY customer_id LIMIT 1",
+                    Integer.class, customerName);
+        }
+        if (matches.isEmpty() && deferred) {
+            throw new IllegalArgumentException("Deferred sales are only available to a registered customer.");
+        }
+        int customerId;
+        if (!matches.isEmpty()) {
+            customerId = matches.get(0);
+        } else {
+            jdbc.update("INSERT INTO customer (name, customer_type, phone, address) VALUES (?, ?, ?, ?)",
+                    customerName, customerType, customerPhone, customerAddress);
+            customerId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
         }
 
         Date due = null;
         if (deferred) {
-            if ("Walk-in Customer".equals(names.get(0))) {
-                throw new IllegalArgumentException(
-                        "Deferred sales need a registered customer, not the walk-in record.");
-            }
             if (dueDate == null || dueDate.isBefore(LocalDate.now())) {
                 throw new IllegalArgumentException("Choose a due date that is today or later.");
             }

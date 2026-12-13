@@ -9,8 +9,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const editing = button.dataset.id !== undefined;
 
         document.getElementById("customer-modal-title").textContent =
-            editing ? "Edit Customer" : "Add Customer";
-        form.action = editing ? "/customers/" + button.dataset.id + "/edit" : "/customers/add";
+            "Edit Customer";
+        form.action = "/customers/" + button.dataset.id + "/edit";
 
         form.elements["name"].value = editing ? button.dataset.name : "";
         form.elements["phone"].value = editing ? (button.dataset.phone || "") : "";
@@ -39,11 +39,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
     searchBox.addEventListener("input", applyFilters);
     typeFilter.addEventListener("change", applyFilters);
-
-    // "Are you sure?" before delete
-    document.querySelectorAll("form[data-confirm]").forEach(function (f) {
-        f.addEventListener("submit", function (e) {
-            if (!confirm(f.dataset.confirm)) e.preventDefault();
-        });
-    });
 });

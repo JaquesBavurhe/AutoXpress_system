@@ -2,6 +2,25 @@ document.addEventListener("DOMContentLoaded", function () {
     const sidebar = document.querySelector(".sidebar-wrapper");
     const toggleBtn = document.querySelector(".sidebar-toggle-btn");
 
+    if (sidebar) {
+        const savedScrollTop = sessionStorage.getItem("sidebarScrollTop");
+        if (savedScrollTop !== null) {
+            sidebar.scrollTop = Number(savedScrollTop);
+            sessionStorage.removeItem("sidebarScrollTop");
+        }
+
+        const activeLink = sidebar.querySelector(".sidebar-menu-link.active");
+        if (activeLink) {
+            activeLink.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        sidebar.querySelectorAll("a[href]").forEach(link => {
+            link.addEventListener("click", () => {
+                sessionStorage.setItem("sidebarScrollTop", String(sidebar.scrollTop));
+            });
+        });
+    }
+
     // Dark overlay behind the sidebar on mobile
     const overlay = document.createElement("div");
     overlay.className = "sidebar-overlay";

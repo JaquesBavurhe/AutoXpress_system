@@ -9,13 +9,4 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("reset-form").action = "/users/" + button.dataset.id + "/reset-password";
         resetModal.querySelector("input[name='newPassword']").value = "";
     });
-
-    // Ask "are you sure?" before any form that has a data-confirm message
-    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-        form.addEventListener("submit", function (e) {
-            if (!confirm(form.dataset.confirm)) {
-                e.preventDefault();
-            }
-        });
-    });
 });

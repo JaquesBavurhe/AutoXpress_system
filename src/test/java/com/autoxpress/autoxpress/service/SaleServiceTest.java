@@ -98,6 +98,9 @@ class SaleServiceTest {
         jdbc.update("DELETE FROM stock_batch WHERE batch_id IN (?, ?)", batchA, batchB);
         jdbc.update("DELETE FROM product WHERE product_id = ?", productId);
         jdbc.update("DELETE FROM supplier WHERE supplier_id = ?", supplierId);
+        jdbc.update("DELETE FROM payment WHERE sale_id IN (SELECT sale_id FROM sale WHERE user_id = ?)", userId);
+        jdbc.update("DELETE FROM sale_item WHERE sale_id IN (SELECT sale_id FROM sale WHERE user_id = ?)", userId);
+        jdbc.update("DELETE FROM sale WHERE user_id = ?", userId);
         jdbc.update("DELETE FROM users WHERE user_id = ?", userId);
     }
 
@@ -119,7 +122,7 @@ class SaleServiceTest {
     }
 
     private int deferredSale(int quantity) {
-        return saleService.createSale(customerId, userId, "Deferred",
+        return saleService.createSale("Test Customer", "Individual", null, null, userId, "Deferred",
                 LocalDate.now().plusDays(30), List.of(batchA), List.of(quantity));
     }
 
@@ -127,7 +130,7 @@ class SaleServiceTest {
 
     @Test
     void validCashSaleReducesStockAndSavesTheTotal() {
-        int saleId = saleService.createSale(customerId, userId, "Cash", null,
+        int saleId = saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                 List.of(batchA), List.of(3));
 
         assertThat(stockLeft(batchA)).isEqualTo(7);
@@ -136,7 +139,7 @@ class SaleServiceTest {
 
     @Test
     void saleWithSeveralItemsAddsUpTheTotal() {
-        int saleId = saleService.createSale(customerId, userId, "Cash", null,
+        int saleId = saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                 List.of(batchA, batchB), List.of(2, 1));
 
         assertThat(totalOf(saleId)).isEqualByComparingTo("380000");   // 300,000 + 80,000
@@ -146,7 +149,7 @@ class SaleServiceTest {
 
     @Test
     void oldSalesKeepTheirPriceWhenTheBatchPriceChanges() {
-        int saleId = saleService.createSale(customerId, userId, "Cash", null,
+        int saleId = saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                 List.of(batchA), List.of(1));
 
         jdbc.update("UPDATE stock_batch SET resale_price = 999999 WHERE batch_id = ?", batchA);
@@ -160,7 +163,7 @@ class SaleServiceTest {
     @Test
     void cannotSellMoreThanTheStockLeft() {
         IllegalStateException error = assertThrows(IllegalStateException.class, () ->
-                saleService.createSale(customerId, userId, "Cash", null,
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                         List.of(batchB), List.of(3)));              // batch B only has 2
 
         assertThat(error.getMessage()).contains("Not enough stock");
@@ -169,28 +172,28 @@ class SaleServiceTest {
     @Test
     void emptyCartIsRefused() {
         assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(customerId, userId, "Cash", null,
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                         List.of(), List.of()));
     }
 
     @Test
     void zeroQuantityIsRefused() {
         assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(customerId, userId, "Cash", null,
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                         List.of(batchA), List.of(0)));
     }
 
     @Test
     void unknownPaymentTypeIsRefused() {
         assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(customerId, userId, "Credit", null,
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Credit", null,
                         List.of(batchA), List.of(1)));
     }
 
     @Test
     void unknownCustomerIsRefused() {
         assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(-1, userId, "Cash", null,
+                saleService.createSale("", "Individual", null, null, userId, "Cash", null,
                         List.of(batchA), List.of(1)));
     }
 
@@ -199,11 +202,11 @@ class SaleServiceTest {
     @Test
     void deferredSaleNeedsADueDateOfTodayOrLater() {
         assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(customerId, userId, "Deferred", null,
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Deferred", null,
                         List.of(batchA), List.of(1)));                          // no due date
 
         assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(customerId, userId, "Deferred", LocalDate.now().minusDays(1),
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Deferred", LocalDate.now().minusDays(1),
                         List.of(batchA), List.of(1)));                          // due date in the past
     }
 
@@ -214,7 +217,7 @@ class SaleServiceTest {
         customerIds.add(walkIn);
 
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
-                saleService.createSale(walkIn, userId, "Deferred", LocalDate.now().plusDays(10),
+                saleService.createSale("Walk-in Customer", "Individual", null, null, userId, "Deferred", LocalDate.now().plusDays(10),
                         List.of(batchA), List.of(1)));
 
         assertThat(error.getMessage()).contains("registered customer");
@@ -260,7 +263,7 @@ class SaleServiceTest {
 
     @Test
     void cashSalesDoNotTakePayments() {
-        int saleId = saleService.createSale(customerId, userId, "Cash", null,
+        int saleId = saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                 List.of(batchA), List.of(1));
 
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () ->
@@ -294,7 +297,7 @@ class SaleServiceTest {
     void failedSaleRollsBackEverything() {
         // Line 1 is fine (1 unit of batch A). Line 2 wants 3 units but batch B has only 2.
         assertThrows(IllegalStateException.class, () ->
-                saleService.createSale(customerId, userId, "Cash", null,
+                saleService.createSale("Test Customer", "Individual", null, null, userId, "Cash", null,
                         List.of(batchA, batchB), List.of(1, 3)));
 
         assertThat(stockLeft(batchA)).isEqualTo(10);      // line 1 was undone

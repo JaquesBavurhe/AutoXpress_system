@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     form.addEventListener("submit", function (e) {
         if (form.elements["username"].value.trim() === "") {
             e.preventDefault();
-            alert("Please enter your username.");
+            window.showSystemMessage("Please enter your username.", "Missing username");
         }
     });
 

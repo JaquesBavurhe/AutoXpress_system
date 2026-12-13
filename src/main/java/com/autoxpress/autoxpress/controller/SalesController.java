@@ -56,7 +56,10 @@ public class SalesController {
     }
 
     @PostMapping("/sales/new")
-    public String save(@RequestParam int customerId,
+    public String save(@RequestParam String customerName,
+                       @RequestParam(required = false) String customerType,
+                       @RequestParam(required = false) String customerPhone,
+                       @RequestParam(required = false) String customerAddress,
                        @RequestParam String paymentType,
                        @RequestParam(required = false)
                        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueDate,
@@ -67,7 +70,7 @@ public class SalesController {
         if (user == null) return "redirect:/login";
 
         try {
-            int saleId = saleService.createSale(customerId, user.getUserId(),
+            int saleId = saleService.createSale(customerName, customerType, customerPhone, customerAddress, user.getUserId(),
                     paymentType, dueDate, batchId, quantity);
             ra.addFlashAttribute("success", "Sale #" + saleId + " was saved.");
             return "redirect:/sales";

@@ -5,6 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | AutoXpress Uganda'">AutoXpress</title>
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="manifest" href="/assets/favicon/site.webmanifest">
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet"
@@ -102,7 +107,6 @@
             <ul class="dropdown-menu dropdown-menu-quick-action" aria-labelledby="quick-actions-dropdown">
                 <li class="dropdown-header">Quick actions</li>
                 <li><a class="dropdown-item" href="/sales"><i class="bi bi-cart-plus"></i> New Sale</a></li>
-                <li><a class="dropdown-item" href="/customers"><i class="bi bi-person-plus"></i> New Customer</a></li>
                 <li><a class="dropdown-item" href="/clinic"><i class="bi bi-tools"></i> New Clinic Job</a></li>
             </ul>
         </div>
@@ -132,7 +136,27 @@
 <!-- SCRIPTS shared by every page -->
 <th:block th:fragment="scripts">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <div class="modal fade" id="system-message-modal" tabindex="-1" aria-hidden="true"
+         th:data-message="${error != null ? error : success}" th:data-title="${error != null ? 'Unable to complete action' : 'Success'}">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title" ></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body" ></div>
+            <div class="modal-footer"><button type="button" class="btn-custom btn-custom-primary" data-bs-dismiss="modal">OK</button></div>
+        </div></div>
+    </div>
+    <div class="modal fade" id="system-confirm-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Please confirm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body" id="system-confirm-message"></div>
+            <div class="modal-footer"><button type="button" class="btn-custom btn-custom-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-custom btn-custom-primary" id="system-confirm-accept">Continue</button></div>
+        </div></div>
+    </div>
     <script src="/js/layout.js"></script>
+    <script src="/js/system-modals.js"></script>
+    <script src="/js/custom-selects.js"></script>
 </th:block>
 
 </body>
