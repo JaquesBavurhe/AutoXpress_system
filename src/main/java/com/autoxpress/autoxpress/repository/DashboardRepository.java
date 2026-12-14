@@ -56,7 +56,7 @@ public class DashboardRepository {
         return stats;
     }
 
-    // Data for the two charts (last 6 months, oldest first)
+    // Return chart data for the last six months.
     public Map<String, Object> getChartData() {
         List<String> labels = new ArrayList<>();
         List<BigDecimal> sales = new ArrayList<>();
@@ -92,7 +92,7 @@ public class DashboardRepository {
         return data;
     }
 
-    // Latest 5 sales for the "Recent Sales" card
+    // Return the five most recent sales.
     public List<Map<String, Object>> recentSales() {
         return jdbc.queryForList(
                 "SELECT c.name, s.payment_type, s.total_amount, " +

@@ -19,13 +19,13 @@ public class SaleService {
     @Autowired
     private JdbcTemplate jdbc;
 
-    // @Transactional: if any line throws, EVERYTHING in this method is rolled back
+    // Save the customer, sale, and items together.
     @Transactional
     public int createSale(String customerName, String customerType, String customerPhone, String customerAddress,
                           int userId, String paymentType, LocalDate dueDate,
                           List<Integer> batchIds, List<Integer> quantities) {
 
-        // ---- 1. Validate the request ----
+        // Validate the sale details.
         if (batchIds == null || quantities == null
                 || batchIds.isEmpty() || batchIds.size() != quantities.size()) {
             throw new IllegalArgumentException("Add at least one item to the sale.");
@@ -70,7 +70,7 @@ public class SaleService {
             due = Date.valueOf(dueDate);
         }
 
-        // ---- 2. Insert the sale header ----
+        // Create the sale record.
         SimpleJdbcInsert insert = new SimpleJdbcInsert(jdbc)
                 .withTableName("sale")
                 .usingColumns("customer_id", "user_id", "payment_type", "total_amount", "due_date")
@@ -84,7 +84,7 @@ public class SaleService {
         row.put("due_date", due);
         int saleId = insert.executeAndReturnKey(row).intValue();
 
-        // ---- 3. Insert each item and reduce the stock ----
+        // Add each item and update stock.
         BigDecimal total = BigDecimal.ZERO;
 
         for (int i = 0; i < batchIds.size(); i++) {
@@ -95,7 +95,7 @@ public class SaleService {
                 throw new IllegalArgumentException("Quantities must be above zero.");
             }
 
-            // The price comes from the database, never from the browser
+            // Use the current price stored for this batch.
             List<BigDecimal> prices = jdbc.queryForList(
                     "SELECT resale_price FROM stock_batch WHERE batch_id = ?", BigDecimal.class, batchId);
             if (prices.isEmpty()) {
@@ -103,7 +103,7 @@ public class SaleService {
             }
             BigDecimal price = prices.get(0);
 
-            // Reduce stock ONLY if enough is left (prevents selling stock we don't have)
+            // Update stock only when enough remains.
             int updated = jdbc.update(
                     "UPDATE stock_batch SET quantity_remaining = quantity_remaining - ? " +
                             "WHERE batch_id = ? AND quantity_remaining >= ?",
@@ -120,7 +120,7 @@ public class SaleService {
             total = total.add(price.multiply(BigDecimal.valueOf(qty)));
         }
 
-        // ---- 4. Save the total ----
+        // Save the final total.
         jdbc.update("UPDATE sale SET total_amount = ? WHERE sale_id = ?", total, saleId);
         return saleId;
     }
@@ -132,8 +132,7 @@ public class SaleService {
         }
         amount = amount.setScale(2, java.math.RoundingMode.HALF_UP);
 
-        // FOR UPDATE locks this sale row until the transaction ends, so two attendants
-        // cannot record payments at the same moment and push the balance below zero
+        // Lock the sale while checking its balance.
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT payment_type, total_amount FROM sale WHERE sale_id = ? FOR UPDATE", saleId);
         if (rows.isEmpty()) {

@@ -44,8 +44,18 @@ public class ClinicRepository {
                 "SELECT service_id, name, standard_price FROM service ORDER BY name");
     }
 
-    // customerId may be null for a walk-in motorist
-    public void addJob(Integer customerId, int serviceId, int userId, BigDecimal price, String notes) {
+    public void addJob(String customerName, String phone, String address, int serviceId, int userId, BigDecimal price, String notes) {
+        Integer customerId = null;
+        if (phone != null) {
+            List<Integer> matches = jdbc.queryForList(
+                    "SELECT customer_id FROM customer WHERE phone = ? ORDER BY customer_id LIMIT 1", Integer.class, phone);
+            if (!matches.isEmpty()) customerId = matches.get(0);
+        }
+        if (customerId == null) {
+            jdbc.update("INSERT INTO customer (name, customer_type, phone, address) VALUES (?, 'Individual', ?, ?)",
+                    customerName, phone, address);
+            customerId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
+        }
         jdbc.update(
                 "INSERT INTO clinic_job (customer_id, service_id, user_id, price, notes) " +
                         "VALUES (?, ?, ?, ?, ?)",

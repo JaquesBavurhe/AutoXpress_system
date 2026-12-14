@@ -80,7 +80,7 @@ public class SalesController {
         }
     }
 
-    // ---------- Record a payment on a deferred sale ----------
+    //Record a payment on a deferred sale
     @PostMapping("/sales/{id}/payments")
     public String pay(@PathVariable int id,
                       @RequestParam BigDecimal amount,
@@ -98,7 +98,7 @@ public class SalesController {
         return "redirect:/sales";
     }
 
-    // ---------- Printable receipt ----------
+    // Printable receipt
     @GetMapping("/sales/{id}/receipt")
     public String receipt(@PathVariable int id, HttpSession session, Model model, RedirectAttributes ra) {
         User user = (User) session.getAttribute("user");

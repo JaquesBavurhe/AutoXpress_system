@@ -31,7 +31,7 @@ public class DashboardController {
         return "dashboard";
     }
 
-    // JSON endpoint that dashboard.js calls with fetch()
+    // Provide chart data to the dashboard.
     @GetMapping("/api/dashboard/charts")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> charts(HttpSession session) {

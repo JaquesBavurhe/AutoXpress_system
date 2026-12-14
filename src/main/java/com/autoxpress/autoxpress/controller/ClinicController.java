@@ -42,7 +42,9 @@ public class ClinicController {
     }
 
     @PostMapping("/clinic/add")
-    public String add(@RequestParam(required = false) Integer customerId,
+    public String add(@RequestParam String customerName,
+                      @RequestParam(required = false) String customerPhone,
+                      @RequestParam(required = false) String customerAddress,
                       @RequestParam int serviceId,
                       @RequestParam BigDecimal price,
                       @RequestParam(required = false) String notes,
@@ -51,17 +53,24 @@ public class ClinicController {
         if (user == null) return "redirect:/login";
 
         notes = (notes == null || notes.isBlank()) ? null : notes.trim();
+        customerName = customerName == null ? "" : customerName.trim();
+        customerPhone = customerPhone == null || customerPhone.isBlank() ? null : customerPhone.trim();
+        customerAddress = customerAddress == null || customerAddress.isBlank() ? null : customerAddress.trim();
 
-        if (price.signum() <= 0 || price.compareTo(MAX_PRICE) > 0) {
+        if (customerName.isEmpty() || customerName.length() > 100) {
+            ra.addFlashAttribute("error", "Enter a customer name (up to 100 characters).");
+        } else if (customerPhone != null && customerPhone.length() > 30 || customerAddress != null && customerAddress.length() > 255) {
+            ra.addFlashAttribute("error", "Phone or address is too long.");
+        } else if (price.signum() <= 0 || price.compareTo(MAX_PRICE) > 0) {
             ra.addFlashAttribute("error", "Enter a price above zero.");
         } else if (notes != null && notes.length() > 255) {
             ra.addFlashAttribute("error", "Notes can be at most 255 characters.");
         } else {
             try {
-                clinicRepository.addJob(customerId, serviceId, user.getUserId(), price, notes);
+                clinicRepository.addJob(customerName, customerPhone, customerAddress, serviceId, user.getUserId(), price, notes);
                 ra.addFlashAttribute("success", "Clinic job recorded as Pending.");
             } catch (DataIntegrityViolationException e) {
-                ra.addFlashAttribute("error", "Choose a valid service and customer.");
+                ra.addFlashAttribute("error", "Choose a valid service.");
             }
         }
         return "redirect:/clinic";

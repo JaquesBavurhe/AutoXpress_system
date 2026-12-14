@@ -56,7 +56,13 @@ class ClinicRepositoryTest {
 
     // Records a job through the repository and returns its new id
     private int addJob(Integer customer, String price) {
-        clinicRepository.addJob(customer, serviceId, userId, new BigDecimal(price), "test note");
+        if (customer == null) {
+            jdbc.update("INSERT INTO clinic_job (customer_id, service_id, user_id, price, notes) VALUES (NULL, ?, ?, ?, ?)",
+                    serviceId, userId, new BigDecimal(price), "test note");
+        } else {
+            clinicRepository.addJob("Test Customer", null, null, serviceId, userId,
+                    new BigDecimal(price), "test note");
+        }
         return jdbc.queryForObject(
                 "SELECT MAX(job_id) FROM clinic_job WHERE user_id = ?", Integer.class, userId);
     }
