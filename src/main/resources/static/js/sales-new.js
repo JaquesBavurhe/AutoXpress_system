@@ -98,6 +98,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const paymentType = document.getElementById("payment-type");
     const dueGroup = document.getElementById("due-group");
     const dueDate = document.getElementById("due-date");
+    const customerSelect = document.getElementById("customer-id");
+    const deferredOption = paymentType.querySelector('option[value="Deferred"]');
+
+    function updatePaymentOptions() {
+        const selectedCustomer = customerSelect.selectedOptions[0];
+        const walkIn = selectedCustomer && selectedCustomer.dataset.walkIn === "true";
+        deferredOption.hidden = walkIn;
+        if (walkIn && paymentType.value === "Deferred") paymentType.value = "Cash";
+        paymentType.dispatchEvent(new Event("change"));
+    }
 
     const today = new Date().toLocaleDateString("en-CA");      // YYYY-MM-DD, local time
     dueDate.min = today;
@@ -113,6 +123,8 @@ document.addEventListener("DOMContentLoaded", function () {
             dueDate.value = d.toLocaleDateString("en-CA");
         }
     });
+    customerSelect.addEventListener("change", updatePaymentOptions);
+    updatePaymentOptions();
 
     // ---------- Check before saving ----------
     form.addEventListener("submit", function (e) {
@@ -125,15 +137,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         saveBtn.disabled = true;                                // stops accidental double-clicks
-    });
-
-    document.getElementById("customer-name").addEventListener("change", function () {
-        const option = Array.from(document.querySelectorAll("#customer-list option"))
-            .find(function (item) { return item.value === this.value; }, this);
-        if (!option) return;
-        document.getElementById("customer-phone").value = option.dataset.phone || "";
-        document.getElementById("customer-type").value = option.dataset.type || "Individual";
-        document.getElementById("customer-address").value = option.dataset.address || "";
     });
 
     recalculate();

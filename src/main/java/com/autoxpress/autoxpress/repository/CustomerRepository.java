@@ -17,6 +17,8 @@ public class CustomerRepository {
     public List<Map<String, Object>> findAll() {
         return jdbc.queryForList(
                 "SELECT c.customer_id, c.name, c.customer_type, c.phone, c.address, " +
+                        "  CASE WHEN LOWER(TRIM(c.name)) IN ('walk-in', 'walk in', 'walk-in customer', 'walk in customer') " +
+                        "       THEN TRUE ELSE FALSE END AS walk_in, " +
                         "  (SELECT COUNT(*) FROM sale s WHERE s.customer_id = c.customer_id) AS sales_count, " +
                         "  (SELECT COUNT(*) FROM clinic_job j WHERE j.customer_id = c.customer_id) AS jobs_count, " +
                         "  COALESCE((SELECT SUM(s.total_amount) FROM sale s " +
@@ -31,6 +33,11 @@ public class CustomerRepository {
         jdbc.update("UPDATE customer SET name = ?, customer_type = ?, phone = ?, address = ? " +
                         "WHERE customer_id = ?",
                 name, type, phone, address, id);
+    }
+
+    public void create(String name, String type, String phone, String address) {
+        jdbc.update("INSERT INTO customer (name, customer_type, phone, address) VALUES (?, ?, ?, ?)",
+                name, type, phone, address);
     }
 
     public void delete(int id) {

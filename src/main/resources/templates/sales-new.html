@@ -73,18 +73,15 @@
                     <div class="card-header"><h2 class="card-title">Sale details</h2></div>
 
                     <div class="mb-3">
-                        <label class="form-label-custom">Customer name</label>
-                        <input name="customerName" id="customer-name" class="form-control-custom" list="customer-list" required>
-                        <datalist id="customer-list">
-                            <option th:each="c : ${customers}" th:value="${c.name}" th:attr="data-phone=${c.phone},data-type=${c.customer_type},data-address=${c.address}"></option>
-                        </datalist>
+                        <label class="form-label-custom">Registered customer</label>
+                        <select name="customerId" id="customer-id" class="form-select-custom" required>
+                            <option value="">Choose a customer...</option>
+                            <option th:each="c : ${customers}" th:value="${c.customer_id}"
+                                    th:data-walk-in="${c.walk_in}"
+                                    th:text="${c.name + (c.phone != null ? ' - ' + c.phone : '')}"></option>
+                        </select>
+                        <a href="/customers" class="small">Add a customer in Customers</a>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label-custom">Customer type</label>
-                        <select name="customerType" id="customer-type" class="form-select-custom"><option>Individual</option><option>Organization</option></select>
-                    </div>
-                    <div class="mb-3"><label class="form-label-custom">Phone (optional)</label><input name="customerPhone" id="customer-phone" class="form-control-custom"></div>
-                    <div class="mb-3"><label class="form-label-custom">Address (optional)</label><input name="customerAddress" id="customer-address" class="form-control-custom"></div>
 
                     <div class="mb-3">
                         <label class="form-label-custom">Payment type</label>

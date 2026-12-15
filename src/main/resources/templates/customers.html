@@ -13,6 +13,9 @@
             <h1 class="page-title">Customers</h1>
             <p class="page-subtitle">Individuals and organizations that buy from AutoXpress.</p>
         </div>
+        <button type="button" class="btn-custom btn-custom-primary" data-bs-toggle="modal" data-bs-target="#customerModal">
+            <i class="bi bi-plus-lg"></i> Add Customer
+        </button>
     </div>
 
     <div class="table-card-custom">
@@ -81,12 +84,12 @@
     </div>
 </div>
 
-<!-- Customer details can be edited; new records are created from sales. -->
+<!-- Add and edit customers -->
 <div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form class="modal-content" method="post" id="customer-form">
             <div class="modal-header">
-                <h5 class="modal-title" id="customer-modal-title">Edit Customer</h5>
+                <h5 class="modal-title" id="customer-modal-title">Add Customer</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

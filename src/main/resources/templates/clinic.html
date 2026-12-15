@@ -127,16 +127,12 @@
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label-custom">Customer name</label>
-                    <input type="text" name="customerName" class="form-control-custom" maxlength="100" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label-custom">Phone (optional)</label>
-                    <input type="tel" name="customerPhone" class="form-control-custom" maxlength="30">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label-custom">Address (optional)</label>
-                    <input type="text" name="customerAddress" class="form-control-custom" maxlength="255">
+                    <label class="form-label-custom">Registered customer</label>
+                    <select name="customerId" class="form-select-custom">
+                        <option value="">Walk-in motorist</option>
+                        <option th:each="c : ${customers}" th:value="${c.customer_id}" th:text="${c.name + (c.phone != null ? ' - ' + c.phone : '')}"></option>
+                    </select>
+                    <a href="/customers" class="small">Add a customer in Customers</a>
                 </div>
                 <div class="mb-3">
                     <label class="form-label-custom">Service</label>

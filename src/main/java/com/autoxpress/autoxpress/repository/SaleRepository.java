@@ -41,11 +41,11 @@ public class SaleRepository {
     // Batches that still have stock, oldest first so older stock gets sold first
     public List<Map<String, Object>> availableBatches() {
         return jdbc.queryForList(
-                "SELECT b.batch_id, p.name AS product, p.item_condition, sp.country, " +
+                "SELECT b.batch_id, p.name AS product, p.item_condition, COALESCE(sp.country, 'Unknown') AS country, " +
                         "       b.quantity_remaining, b.resale_price " +
                         "FROM stock_batch b " +
                         "JOIN product p ON p.product_id = b.product_id " +
-                        "JOIN supplier sp ON sp.supplier_id = b.supplier_id " +
+                        "LEFT JOIN supplier sp ON sp.supplier_id = b.supplier_id " +
                         "WHERE b.quantity_remaining > 0 " +
                         "ORDER BY p.name, b.date_imported, b.batch_id");
     }

@@ -39,6 +39,23 @@ public class CustomersController {
         return "customers";
     }
 
+    @PostMapping("/customers")
+    public String add(@RequestParam String name,
+                      @RequestParam String customerType,
+                      @RequestParam(required = false) String phone,
+                      @RequestParam(required = false) String address,
+                      HttpSession session, RedirectAttributes ra) {
+        if (session.getAttribute("user") == null) return "redirect:/login";
+        name = name == null ? "" : name.trim();
+        if (name.isEmpty() || name.length() > 100 || !TYPES.contains(customerType)) {
+            ra.addFlashAttribute("error", "Enter a name (up to 100 characters) and choose Individual or Organization.");
+            return "redirect:/customers";
+        }
+        customerRepository.create(name, customerType, clean(phone), clean(address));
+        ra.addFlashAttribute("success", "Customer added.");
+        return "redirect:/customers";
+    }
+
     @PostMapping("/customers/{id}/edit")
     public String edit(@PathVariable int id,
                        @RequestParam String name,
