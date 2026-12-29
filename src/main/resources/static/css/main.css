@@ -4,7 +4,7 @@
 
 :root {
     /* Colors */
-    --bs-body-bg: #F6F4F5;
+    --bs-body-bg: #F6F4F5; /*bg color*/
     --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
 
     --brand-forest-dark: #171A21;
@@ -34,7 +34,7 @@
     --sidebar-width: 280px;
     --navbar-height: 80px;
 
-    /* Border Radii */
+    /* Border Radius */
     --radius-xxl: 24px;
     --radius-xl: 18px;
     --radius-lg: 14px;
